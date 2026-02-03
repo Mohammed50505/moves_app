@@ -1,6 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:moves_app/home_scrrn.dart';
+import 'package:moves_app/view_model.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  final bool? LocalDarkMode = prefs.getBool("isDarkMode");
+
+  vm.isDarkMode.value = LocalDarkMode ?? true;
+
+  /////////////////////////////////////////////////////
+  //   final pref = await SharedPreferences.getInstance();
+  // final bool? iscSCek = prefs.getBool("isSeck");
+
+  // Widget.model.value = LocalDarkMode ?? true;
   runApp(const MainApp());
 }
 
@@ -9,12 +23,15 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: Text('Hello World!'),
-        ),
-      ),
+    return ValueListenableBuilder(
+      valueListenable: vm.isDarkMode,
+      builder: (context, value, child) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: vm.isDarkMode.value ? ThemeData.dark() : ThemeData.light(),
+          home: HomeScreen(),
+        );
+      },
     );
   }
 }
